@@ -1,0 +1,169 @@
+rules_version = '2';
+
+/**
+ * Firestore Security Rules for Zenie App
+ * 
+ * These rules ensure:
+ * - User data isolation (users can only access their own data)
+ * - Authenticated access only
+ * - Data validation
+ */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    /**
+     * Helper function to check if user is authenticated
+     */
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    /**
+     * Helper function to check if user owns the resource
+     */
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    /**
+     * Helper function to validate string length
+     */
+    function validString(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+    
+    /**
+     * Users collection
+     * Users can read and write their own profile and preferences
+     */
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
+      
+      // Nested documents (profile, preferences, apeState, apeInputs)
+      match /{document=**} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId);
+      }
+    }
+    
+    /**
+     * Tasks collection
+     * Users can only access their own tasks
+     */
+    match /tasks/{userId}/tasks/{taskId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) 
+        && validString(request.resource.data.title, 1, 200)
+        && request.resource.data.estimatedTime >= 1
+        && request.resource.data.estimatedTime <= 480
+        && request.resource.data.difficulty >= 1
+        && request.resource.data.difficulty <= 5;
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+    
+    /**
+     * Notes collection
+     * Users can only access their own notes
+     */
+    match /notes/{userId}/notes/{noteId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && validString(request.resource.data.title, 1, 200);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+    
+    /**
+     * Journals (diary entries) collection
+     * Users can only access their own journal entries
+     */
+    match /journals/{userId}/entries/{entryId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && validString(request.resource.data.content, 1, 10000);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+    
+    /**
+     * Attendance collection
+     * Users can only access their own attendance records
+     */
+    match /attendance/{userId}/subjects/{subjectId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && validString(request.resource.data.subjectName, 1, 100)
+        && request.resource.data.totalClasses >= 0
+        && request.resource.data.presentClasses >= 0;
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+    
+    /**
+     * Analytics collection
+     * Users can only access their own analytics data
+     */
+    match /analytics/{userId}/{document=**} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
+    }
+    
+    /**
+     * Exams collection
+     * Users can only access their own exams
+     */
+    match /exams/{userId}/exams/{examId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && validString(request.resource.data.name, 1, 200);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+    
+    /**
+     * App usage events collection
+     * Users can only access their own app usage data
+     */
+    match /appUsage/{userId}/events/{eventId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
+    }
+    
+    /**
+     * Nudge events collection
+     * Users can only access their own nudge history
+     */
+    match /nudges/{userId}/events/{nudgeId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
+    }
+    
+    /**
+     * Focus sessions collection
+     * Users can only access their own focus sessions
+     */
+    match /focusSessions/{userId}/sessions/{sessionId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
+    }
+    
+    /**
+     * Chat messages collection (AI assistant)
+     * Users can only access their own chat history
+     */
+    match /chatMessages/{userId}/messages/{messageId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId);
+    }
+    
+    /**
+     * Deny all other access by default
+     */
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

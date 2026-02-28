@@ -1,0 +1,72 @@
+rules_version = '2';
+
+/**
+ * Cloud Storage Security Rules for Zenie App
+ * 
+ * These rules ensure:
+ * - User data isolation (users can only access their own files)
+ * - Authenticated access only
+ * - File size and type validation
+ */
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    /**
+     * Helper function to check if user is authenticated
+     */
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    /**
+     * Helper function to check if user owns the resource
+     */
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    /**
+     * Helper function to validate file size (in bytes)
+     */
+    function validFileSize(maxSize) {
+      return request.resource.size <= maxSize;
+    }
+    
+    /**
+     * Helper function to validate image file types
+     */
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+    
+    /**
+     * User avatars
+     * Max size: 5MB
+     * Only images allowed
+     */
+    match /avatars/{userId}/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) 
+        && isImage() 
+        && validFileSize(5 * 1024 * 1024);
+    }
+    
+    /**
+     * User attachments (notes, diary)
+     * Max size: 10MB
+     */
+    match /attachments/{userId}/{fileName} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId) 
+        && validFileSize(10 * 1024 * 1024);
+    }
+    
+    /**
+     * Deny all other access by default
+     */
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,132 @@
+/* Zenie App - Color System & Custom Variables */
+
+:root {
+  /* Zenie Light Mode Colors */
+  --zenie-pastel-yellow: #F9EFAF;
+  --zenie-off-white: #FDFDFD;
+  --zenie-soft-gray: #E9E9E9;
+  --zenie-pastel-lavender: #EDE7FF;
+  --zenie-pastel-mint: #D5F4E6;
+  --zenie-pastel-pink: #FFE5ED;
+  --zenie-pastel-blue: #E0F2FE;
+  
+  /* Zenie Accent Colors */
+  --zenie-gradient-yellow-start: #FFF9E6;
+  --zenie-gradient-yellow-end: #F9EFAF;
+  --zenie-gradient-lavender-start: #F5F0FF;
+  --zenie-gradient-lavender-end: #EDE7FF;
+  --zenie-gradient-mint-start: #ECFDF5;
+  --zenie-gradient-mint-end: #D5F4E6;
+  
+  /* Attendance Colors */
+  --zenie-green: #10B981;
+  --zenie-green-light: #D1FAE5;
+  --zenie-yellow-warning: #F59E0B;
+  --zenie-yellow-light: #FEF3C7;
+  --zenie-red-warning: #EF4444;
+  --zenie-red-light: #FEE2E2;
+  
+  /* Zenie Dark Mode Colors */
+  --zenie-navy: #0D0F2A;
+  --zenie-deep-purple: #241F45;
+  --zenie-charcoal: #1A1B2E;
+  --zenie-neon-purple: #A58CFF;
+  --zenie-neon-cyan: #79E8E8;
+  --zenie-neon-orange: #FF9F66;
+  --zenie-neon-pink: #FF6BB5;
+  
+  /* Spacing System */
+  --zenie-space-xs: 8px;
+  --zenie-space-sm: 16px;
+  --zenie-space-md: 24px;
+  --zenie-space-lg: 32px;
+  --zenie-space-xl: 40px;
+  
+  /* Border Radius */
+  --zenie-radius-sm: 12px;
+  --zenie-radius-md: 20px;
+  --zenie-radius-lg: 24px;
+  --zenie-radius-xl: 28px;
+  
+  /* Shadows */
+  --zenie-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --zenie-shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --zenie-shadow-large: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --zenie-shadow-glow: 0 0 20px rgba(165, 140, 255, 0.3);
+}
+
+.dark {
+  --zenie-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --zenie-shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --zenie-shadow-large: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --zenie-shadow-glow: 0 0 24px rgba(165, 140, 255, 0.5);
+}
+
+/* Gradient Utilities */
+.zenie-gradient-yellow {
+  background: linear-gradient(135deg, var(--zenie-gradient-yellow-start), var(--zenie-gradient-yellow-end));
+}
+
+.zenie-gradient-lavender {
+  background: linear-gradient(135deg, var(--zenie-gradient-lavender-start), var(--zenie-gradient-lavender-end));
+}
+
+.zenie-gradient-mint {
+  background: linear-gradient(135deg, var(--zenie-gradient-mint-start), var(--zenie-gradient-mint-end));
+}
+
+.zenie-gradient-dark {
+  background: linear-gradient(135deg, var(--zenie-navy), var(--zenie-deep-purple));
+}
+
+.zenie-gradient-neon {
+  background: linear-gradient(135deg, var(--zenie-neon-purple), var(--zenie-neon-cyan));
+}
+
+/* Glow Effects */
+.zenie-glow {
+  box-shadow: var(--zenie-shadow-glow);
+}
+
+.zenie-glow-ring {
+  position: relative;
+}
+
+.zenie-glow-ring::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--zenie-neon-purple), var(--zenie-neon-cyan));
+  opacity: 0.3;
+  filter: blur(12px);
+  z-index: -1;
+  animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.5; }
+}
+
+/* Frosted Glass Effect */
+.zenie-frosted {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.dark .zenie-frosted {
+  background: rgba(13, 15, 42, 0.8);
+}
+
+/* Tailwind Custom Colors */
+@theme {
+  --color-mint-50: #ECFDF5;
+  --color-mint-100: #D5F4E6;
+  --color-mint-200: #A7F3D0;
+  --color-mint-300: #6EE7B7;
+  --color-mint-400: #34D399;
+  --color-mint-500: #10B981;
+  --color-mint-600: #059669;
+}
